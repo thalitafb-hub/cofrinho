@@ -1,0 +1,14 @@
+{
+  "name": "Meu Cofrinho",
+  "short_name": "Cofrinho",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fffcf7",
+  "theme_color": "#fffcf7",
+  "icons": [
+    { "src": "icone.png?v=6", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icone.png?v=6", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
