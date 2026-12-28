@@ -388,7 +388,20 @@ button.catb{display:flex;width:100%;text-align:left;background:none;border-width
 input[type=date]{-webkit-appearance:none;appearance:none;display:block;box-sizing:border-box;min-width:0;max-width:100%;height:48px!important;min-height:48px;max-height:48px;padding:0 16px;line-height:46px;text-align:left}
 input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0;line-height:46px}
 .row label.f,#inst label{min-width:0;max-width:100%}
-</style><script>try{document.documentElement.dataset.theme=localStorage.getItem('cofrinho-tema')||'neutro'}catch(e){document.documentElement.dataset.theme='neutro'}</script><script>if(document.documentElement.dataset.theme=='butterfly'){document.getElementById('bf').media='all';document.getElementById('novo').media='not all'}</script></head><body>
+</style><script>try{document.documentElement.dataset.theme=localStorage.getItem('cofrinho-tema')||'neutro'}catch(e){document.documentElement.dataset.theme='neutro'}</script><script>if(document.documentElement.dataset.theme=='butterfly'){document.getElementById('bf').media='all';document.getElementById('novo').media='not all'}</script><script>
+const corSalva=()=>{try{return localStorage.getItem('cofrinho-cor')||'#7a5cc0'}catch(e){return '#7a5cc0'}};
+function pintar(hex){
+const hsl=h=>{const[r,g,b]=[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255),M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,d=M-m;let H=0,S=0;if(d){S=d/(1-Math.abs(2*l-1));H=60*(M==r?((g-b)/d+6)%6:M==g?(b-r)/d+2:(r-g)/d+4)}return[H,S,l,h.slice(7)]};
+const regras=[...document.getElementById('novo').sheet.cssRules],de=n=>regras.find(x=>x.selectorText&&x.selectorText.replace(/"/g,'')==':root[data-theme='+n+']').style;
+const az=de('azul'),ro=de('verde'),[H,S]=hsl(hex),st=document.documentElement.style;
+for(const v of az){const a=az.getPropertyValue(v).trim();if(a==ro.getPropertyValue(v).trim())continue;const[,s,l]=hsl(a);
+st.setProperty(v,`hsl(${H} ${Math.min(100,s*S*220)}% ${l*100}% / ${a.length>7?parseInt(a.slice(7),16)/255:1})`)}
+st.setProperty('--c1',`hsl(${H} ${S*70}% 30%)`);st.setProperty('--c2',`hsl(${H} ${S*60}% 50%)`)}
+const limpar=()=>{const st=document.documentElement.style;[...st].filter(v=>v.startsWith('--')).forEach(v=>st.removeProperty(v))};
+if(document.documentElement.dataset.theme=='cor')pintar(corSalva());
+new MutationObserver(()=>{document.documentElement.dataset.theme=='cor'?pintar(corSalva()):limpar()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+</script>
+</head><body>
 <style>
 #splash{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(color-mix(in srgb,var(--main) 8%,var(--bg)),color-mix(in srgb,var(--main) 30%,var(--bg)));transition:opacity .4s}
 #splash .stage{width:240px;height:210px}#splash .stage>svg{width:220px;margin-left:-110px}
@@ -597,7 +610,7 @@ início(){
  ${calendar()}
  ${S.subs.length?card('Contas do mês',S.subs.map(s=>`<div class="item"><span class="tile">${icon('t-'+(s.type||'outros'))}</span><span class="grow">${esc(s.name)}<br><small>${s.day?'renova em '+br(subNext(s)):'sem dia definido'}</small></span><span>${money(s.value)}</span></div>`).join('')):''}
  ${card('Movimentações',S.tx.map((t,i)=>[t,i]).sort((a,b)=>b[0].date.localeCompare(a[0].date)).slice(0,60).map(([t,i])=>`<div class="item"><span class="tile">${icon(t.in?'in':t.cat)}</span><div class="grow">${esc(t.desc)}<br><small>${t.date.split('-').reverse().join('/')}, ${esc(t.bank)}</small></div><span class="${t.in?'in':''}">${money(t.value)}<br><small>${t.in?'entrou':'saiu'}</small></span>${del('tx',i)}</div>`).join('')||'<small>Toque no lápis para anotar.</small>')}`},
-conta(){return awn('perfil')+`<form id="me" class="row card"><input name="name" maxlength="20" placeholder="como quer ser chamada?" aria-label="seu nome" value="${esc(S.name||'')}"><button class="main">salvar nome</button></form>`+`<div class="stage">${pig(0,myLook())}</div>`+(guest?`<div class="card"><p>Você está sem conta. Os dados ficam só neste aparelho.</p><button id="tologin">entrar ou criar conta</button></div>`:!CFG?`<p>${OFF}</p>`+loginForm():`<div class="card"><p>Você está em <b>${esc(user?.email||'')}</b></p><button id="out">sair da conta</button></div>`)},
+conta(){return awn('perfil')+`<form id="me" class="row card"><input name="name" maxlength="20" placeholder="como quer ser chamado?" aria-label="seu nome" value="${esc(S.name||'')}"><button class="main">salvar nome</button></form>`+`<div class="stage">${pig(0,myLook())}</div>`+(guest?`<div class="card"><p>Você está sem conta. Os dados ficam só neste aparelho.</p><button id="tologin">entrar ou criar conta</button></div>`:!CFG?`<p>${OFF}</p>`+loginForm():`<div class="card"><p>Você está em <b>${esc(user?.email||'')}</b></p><button id="out">sair da conta</button></div>`)},
 cofrinhos(){return awn('cofrinhos')+`<form id="jar" class="row card"><input name="name" placeholder="quero guardar para..." required><input name="goal" inputmode="decimal" placeholder="valor da meta" required><input name="month" inputmode="decimal" placeholder="guardar por mês"><button class="main">criar cofrinho</button></form>
  ${S.jars.map((j,i)=>{const p=Math.min(100,j.saved/j.goal*100||0);return `<div class="card" style="text-align:center"><h2>${esc(j.name)}</h2><div class="stage" id="j${i}">${pig(p,j.look)}</div>
  <div class="big">${money(j.saved)}</div><small>de ${money(j.goal)} (${Math.round(p)}%)</small><progress style="width:100%;accent-color:var(--rose)" max="100" value="${p}"></progress>
@@ -788,12 +801,18 @@ if(CFG&&typeof firebase=='undefined'){
  });
 }else render();
 </script><script>
-(()=>{const K='cofrinho-tema',T=['neutro','azul','verde','butterfly'],r=document.documentElement,d=document.createElement('div');let t='neutro';
+(()=>{const K='cofrinho-tema',T=['neutro','azul','verde','butterfly','cor'],r=document.documentElement,d=document.createElement('div');let t='neutro';
 try{t=localStorage.getItem(K)||t}catch(e){}
 const set=n=>{t=n;r.dataset.theme=n;try{localStorage.setItem(K,n)}catch(e){}d.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.textContent==n))};
 d.className='temas';T.forEach(n=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=e=>{e.stopPropagation();set(n);try{sessionStorage.setItem('cofrinho-aba',tab)}catch(e){}location.reload()};d.append(b)});
 const v=document.getElementById('view'),box=document.createElement('div');box.className='card';box.innerHTML='<h2>tema</h2>';box.append(d);
-const put=()=>{if((v.dataset.tab=='conta'||v.dataset.tab=='login')&&!v.contains(box))v.append(box)};
+const pick=document.createElement('label');pick.className='escolha';pick.innerHTML='escolha a sua cor <input type="color">';box.append(pick);
+const inp=pick.querySelector('input');inp.value=corSalva();
+inp.oninput=()=>{try{localStorage.setItem('cofrinho-cor',inp.value)}catch(e){}if(r.dataset.theme!='butterfly'){set('cor');pintar(inp.value)}};
+inp.onchange=()=>{if(r.dataset.theme=='butterfly'){set('cor');try{sessionStorage.setItem('cofrinho-aba',tab)}catch(e){}location.reload()}};
+inp.onclick=e=>e.stopPropagation();
+const put=()=>{const t=v.dataset.tab;if((t!='conta'&&t!='login')||v.contains(box))return;const st=t=='login'&&v.querySelector('.stage');
+if(st)st.before(box);else if(v.firstElementChild)v.firstElementChild.after(box)};
 new MutationObserver(put).observe(v,{childList:true,subtree:true,attributes:true,attributeFilter:['data-tab']});put();
 set(T.includes(t)?t:'neutro')})();
 </script>
@@ -812,10 +831,13 @@ setTimeout(()=>{o.classList.add('fim');setTimeout(()=>o.remove(),450)},2000)})()
 const html='<h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 3 5v6c0 5.5 3.8 10.700 9 12 5.200-1.300 9-6.500 9-12V5z"/><path d="m7.500 12 3 3 6-6" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg>Sua segurança</h2><ul><li>O app <b>não se conecta às suas contas bancárias</b> e nunca pede a senha do banco.</li><li>Não se preocupe: os dados são salvos <b>na sua conta</b> e não são compartilhados.</li><li>O extrato em PDF é lido <b>só no seu aparelho</b>.</li><li>Com conta, suas anotações são salvas na nuvem (Firebase, do Google). Sem conta, ficam neste aparelho.</li></ul>';
 const card=document.createElement('div');card.className='card seg';card.id='seguranca';card.innerHTML=html;
 let fechado=false;
-const check=()=>{const t=view.dataset.tab;
-if((t=='login'||t=='conta')&&!view.contains(card))view.append(card);
+const mini=document.createElement('div');mini.className='card seg mini';mini.innerHTML=html.slice(html.indexOf('<svg'),html.indexOf('</svg>')+6)+'<p><b>Sua segurança:</b> os dados são salvos na sua conta e não são compartilhados. O app não se conecta ao seu banco.</p>';
+const check=()=>{const t=view.dataset.tab,st=view.querySelector('.stage');
+if(t=='login'&&st&&!view.contains(mini))view.firstElementChild.after(mini);
+if(t!='login'&&view.contains(mini))mini.remove();
+if(t=='conta'&&!view.contains(card))view.append(card);
 if(t=='extrato'&&!view.contains(card)&&view.firstElementChild)view.firstElementChild.after(card);
-if(t!='login'&&t!='conta'&&t!='extrato'&&view.contains(card))card.remove();
+if(t!='conta'&&t!='extrato'&&view.contains(card))card.remove();
 let v;try{v=localStorage.getItem(K)}catch(e){}
 if(!v&&!fechado&&t&&t!='login'&&!document.getElementById('splash')&&!document.getElementById('seg')){
 const m=document.createElement('div');m.id='seg';m.setAttribute('role','dialog');m.setAttribute('aria-label','aviso de segurança');
@@ -898,4 +920,26 @@ if(!auto&&!v&&t&&t!='login'&&!document.getElementById('splash')&&!document.getEl
 new MutationObserver(check).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-tab']});check()})();
 </script>
 
+<style>
+.seg.mini{display:flex;align-items:center;gap:10px;padding:10px 14px}.seg.mini p{margin:0;font-size:13px;line-height:1.35}.seg.mini svg{width:28px;height:28px}
+#view .temas{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:0}
+#view .temas button{display:grid;justify-items:center;gap:6px;padding:10px 2px;font-size:12px;border:2px solid transparent;background:none;color:inherit;box-shadow:none}
+#view .temas button:before{content:'';width:38px;height:38px;border-radius:50%;background:#66707f;box-shadow:0 2px 6px #0004}
+#view .temas button:nth-child(2):before{background:#4a6f9e}#view .temas button:nth-child(3):before{background:#3f8a6a}#view .temas button:nth-child(4):before{background:#d4708f}
+#view .temas button.on{border-color:var(--main);font-weight:700}#view .temas button.on:before{content:'✓';color:#fff;font:700 20px/38px system-ui;text-align:center}
+#view[data-tab=login] .stage{zoom:.85}
+#view[data-tab=login] form{padding:12px 14px;max-width:340px;margin-left:auto;margin-right:auto;gap:6px}
+#view[data-tab=login] form input,#view[data-tab=login] form button{min-height:38px;height:auto;padding-top:7px;padding-bottom:7px;font-size:16px}
+#view[data-tab=login] form button{font-size:13px}#view[data-tab=login] .temas button{padding:6px 2px}#view[data-tab=login] .temas button:before{width:30px;height:30px}#view[data-tab=login] .temas button.on:before{line-height:30px}
+:root[data-theme=cor] .awning{background:linear-gradient(135deg,var(--c1),var(--c2))}
+#view .temas button:nth-child(5):before{background:conic-gradient(#e8545f,#f2b13c,#5cb85c,#3f8fd0,#8a5cc8,#e8545f)}
+.escolha{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:13px}.escolha input{width:56px;height:36px;padding:2px;border:0;background:none;cursor:pointer}
+#view .escolha{display:none}:root[data-theme=cor] #view .escolha{display:flex}
+:root:not([data-theme=butterfly]) #view .stats div:nth-child(2){background:linear-gradient(150deg,var(--t71),var(--t72));color:var(--t73)}
+:root[data-theme=cor] #view .escolha{position:relative;justify-content:flex-start;gap:12px;margin-top:12px;padding:8px 16px 8px 8px;border-radius:999px;border:1.5px solid var(--main);background:var(--lil);font-size:14px;font-weight:600;cursor:pointer}
+#view .escolha:before{content:'';width:34px;height:34px;border-radius:50%;background:var(--main);border:3px solid #fff;box-shadow:0 2px 8px #0004;box-sizing:border-box}
+#view .escolha:after{content:'trocar ›';margin-left:auto;font-size:12px;color:var(--main)}
+#view .escolha input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;opacity:0;cursor:pointer}
+#view .escolha:has(input:focus-visible){outline:2px solid var(--main);outline-offset:2px}
+</style>
 </body></html>
